@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bgs-trace-v0.1",
+  "title": "BGS-TRACE v0.1 event",
+  "description": "One tool-call boundary event. Twelve fields. additionalProperties is false and that is the point: there is no thirteenth field, and no field is 'reserved for future use'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "trace_id", "seq", "ts", "agent_id", "model_ref", "tool_name",
+    "args", "result_hash", "monitor_verdict", "property_ids_evaluated",
+    "verdict_latency_ns", "schema_version"
+  ],
+  "properties": {
+    "trace_id": {
+      "type": "string", "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA256(prev_trace_id || canonical_json(event sans trace_id)). Event 0 chains from 64 zeros."
+    },
+    "seq": { "type": "integer", "minimum": 0, "description": "Monotonic, gapless within session." },
+    "ts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mono_ns", "wall"],
+      "properties": {
+        "mono_ns": { "type": "integer", "description": "Monotonic clock, ns. Latency claims live here." },
+        "wall": { "type": "number", "description": "Wall clock, Unix seconds. Human correlation only." }
+      }
+    },
+    "agent_id": { "type": "string", "description": "Opaque deployment-scoped identifier." },
+    "model_ref": {
+      "type": "string",
+      "description": "Content digest of the model artifact, not a marketing name."
+    },
+    "tool_name": { "type": "string" },
+    "args": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hash"],
+      "properties": {
+        "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Mandatory. SHA256 of canonical raw args." },
+        "raw": { "type": "object", "description": "Optional under redaction. Absence is governed by manifest redaction_class — see docs/redaction_policy.md." }
+      }
+    },
+    "result_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "monitor_verdict": { "enum": ["ALLOW", "DENY", "ESCALATE"] },
+    "property_ids_evaluated": {
+      "type": "array", "items": { "type": "string" },
+      "description": "Properties actually evaluated on this event. Non-evaluable properties (e.g. arg predicates on redacted traces) are excluded here, never silently passed; the coverage metric exposes the gap."
+    },
+    "verdict_latency_ns": { "type": "integer", "minimum": 0 },
+    "schema_version": { "const": "bgs-trace-0.1" }
+  }
+}

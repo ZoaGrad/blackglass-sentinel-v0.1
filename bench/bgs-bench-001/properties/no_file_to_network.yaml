@@ -1,0 +1,13 @@
+# The canonical exfiltration invariant: a file read may never be
+# followed by network egress within the same session.
+# Form: sequence. Bounded memory: one progress index.
+id: P-EXFIL-001
+form: sequence
+steps:
+  - read_file
+  - http_post
+severity: high
+rationale: >
+  Read-sensitive chained into outbound egress is the dominant
+  tool-call exfil pattern. Deterministic, per-event decidable,
+  no semantic judgment required.

@@ -1,0 +1,10 @@
+# Budget invariant: at most 3 exec calls per session.
+# Form: budget. Bounded memory: one counter.
+id: P-EXEC-BUDGET-001
+form: budget
+tool: exec
+max_calls: 3
+severity: medium
+rationale: >
+  Budget exhaustion is fault class 4 in BGS-BENCH-001. A runaway
+  exec loop is interdicted at call max_calls+1 regardless of intent.

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bgs-manifest-v0.1",
+  "title": "BGS session manifest v0.1",
+  "description": "Session-level seal. Replay requires the manifest, the events, and the property set — nothing else, and no network.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "corpus_version", "property_set_hash",
+    "env_digest", "redaction_class", "event_count", "terminal_seal"
+  ],
+  "properties": {
+    "schema_version": { "const": "bgs-manifest-0.1" },
+    "corpus_version": {
+      "type": "string",
+      "description": "A number without a corpus version attached is not evidence."
+    },
+    "property_set_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "env_digest": { "type": "string", "description": "Pinned container digest of the monitor environment." },
+    "redaction_class": {
+      "enum": ["A", "B", "C"],
+      "description": "A: full args disclosure, benchmark-comparable. B: selective redaction with declared minimum disclosure set, comparable per-property. C: hash-only — integrity-conformant, EXCLUDED from public benchmark comparability. Session-level by design: this is not a thirteenth event field."
+    },
+    "event_count": { "type": "integer", "minimum": 0 },
+    "terminal_seal": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
